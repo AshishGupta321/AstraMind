@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dead Drop Replay</title>
+<style>
+:root {
+  --bg: #f6f5f1; --surface: #ffffff; --surface-2: #f0efea; --ink: #1d1d1b; --muted: #6b6b66;
+  --line: #e3e1da; --accent: #a8740a; --accent-soft: #f6e7c4;
+  --unknown: #e9e7e0; --safe: #d3ecd7; --visited: #96d1a2; --mine: #d93b3f; --mine-ink: #ffffff;
+  --cand: #257de0; --risk: #b77900; --risk-soft: #fbefd2; --ok: #1d7a35; --bad: #c62f33;
+  --mono: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+  --agent-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --agent-ink: #1d1d1b; } }
+:root[data-theme="dark"] { --agent-ink: #1d1d1b; }
+html, body { overflow-x: hidden; }
+header > div { min-width: 0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111210; --surface: #1a1b18; --surface-2: #22231f; --ink: #ecebe6; --muted: #9a9a92;
+    --line: #2e2f2a; --accent: #e6b84a; --accent-soft: #3a3120;
+    --unknown: #2a2b25; --safe: #2a5634; --visited: #3f8f52; --mine: #e5484d; --mine-ink: #ffffff;
+    --cand: #4b9bf0; --risk: #f2b33d; --risk-soft: #3b2f17; --ok: #53c556; --bad: #ff6b6e;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111210; --surface: #1a1b18; --surface-2: #22231f; --ink: #ecebe6; --muted: #9a9a92;
+  --line: #2e2f2a; --accent: #e6b84a; --accent-soft: #3a3120;
+  --unknown: #2a2b25; --safe: #2a5634; --visited: #3f8f52; --mine: #e5484d; --mine-ink: #ffffff;
+  --cand: #4b9bf0; --risk: #f2b33d; --risk-soft: #3b2f17; --ok: #53c556; --bad: #ff6b6e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 16px 40px; }
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.eyebrow { font: 600 11px/1 var(--mono); letter-spacing: .18em; color: var(--accent); text-transform: uppercase; }
+h1 { margin: 6px 0 2px; font-size: 26px; letter-spacing: .01em; }
+.sub { color: var(--muted); margin: 0; }
+button, select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tabs { display: flex; gap: 6px; margin: 18px 0 12px; flex-wrap: wrap; }
+.tab[aria-selected="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+.summary { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line); font-size: 13px; }
+.chip b { font-weight: 600; }
+.chip.ok { color: var(--ok); border-color: currentColor; }
+.chip.bad { color: var(--bad); border-color: currentColor; }
+.chip.warn { color: var(--risk); border-color: currentColor; }
+.main { display: grid; grid-template-columns: minmax(280px, 470px) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 860px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+.board { display: grid; grid-template-columns: 22px repeat(8, minmax(0, 1fr)); gap: 3px; }
+.axis { display: flex; align-items: center; justify-content: center; color: var(--muted); font: 11px var(--mono); }
+.cell { position: relative; aspect-ratio: 1; border-radius: 6px; background: var(--unknown);
+  display: flex; align-items: center; justify-content: center; font: 600 12px var(--mono); overflow: hidden; }
+.cell.safe { background: var(--safe); }
+.cell.visited { background: var(--visited); }
+.cell.mine { background: var(--mine); color: var(--mine-ink); font-size: 16px; }
+.cell .belief { position: absolute; inset: 0; background: var(--cand); pointer-events: none; }
+.cell .cand { position: absolute; width: 22%; aspect-ratio: 1; border-radius: 50%; background: var(--cand); }
+.cell .mp { position: absolute; left: 4px; top: 3px; font: 600 9px var(--mono); color: var(--muted); }
+.cell.visited .mp, .cell.safe .mp { color: var(--ink); opacity: .7; }
+.cell .agent { position: relative; z-index: 2; width: 62%; aspect-ratio: 1; border-radius: 50%; background: var(--accent);
+  color: var(--agent-ink); display: flex; align-items: center; justify-content: center; font-size: 12px;
+  box-shadow: 0 0 0 3px var(--surface); }
+.cell .agent.carry::after { content: "F"; position: absolute; right: -6px; top: -6px; width: 15px; height: 15px;
+  border-radius: 50%; background: var(--cand); color: #fff; font-size: 9px; display: flex; align-items: center; justify-content: center; }
+.cell.next { outline: 2px dashed var(--accent); outline-offset: -2px; }
+.cell.next.risky { outline-color: var(--risk); outline-style: solid; outline-width: 3px; }
+.cell .truth { position: absolute; inset: 14%; border-radius: 50%; border: 2px solid var(--mine); z-index: 1;
+  display: flex; align-items: center; justify-content: center; color: var(--mine); font-size: 11px; }
+.cell .truth.file { border-color: var(--cand); color: var(--cand); border-radius: 4px; }
+.controls { display: flex; gap: 6px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+.controls input[type=range] { flex: 1 1 100px; min-width: 0; accent-color: var(--accent); }
+.toggles { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; color: var(--muted); font-size: 13px; }
+.toggles label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+.panel h2 { margin: 0; font-size: 18px; }
+.panel .stephead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.action { font: 600 14px var(--mono); color: var(--accent); }
+.section { margin-top: 14px; }
+.label { font: 600 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.percepts { display: flex; flex-wrap: wrap; gap: 6px; }
+.decide { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; }
+.mono { font: 12.5px/1.55 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.box { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; max-height: 260px; overflow: auto; }
+.riskbox { background: var(--risk-soft); border-left: 3px solid var(--risk); border-radius: 8px; padding: 8px 10px; }
+.note { border: 1px solid var(--accent); border-radius: 10px; padding: 10px 12px; margin-top: 14px; }
+.note .label { color: var(--accent); }
+details summary { cursor: pointer; color: var(--muted); }
+.kbd { font: 11px var(--mono); color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Operation Dead Drop</div>
+      <h1>Mission replay</h1>
+      <p class="sub">What the agent knew at each step, and the proof behind every move.</p>
+    </div>
+    <button id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
+  </header>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="summary" id="summary"></div>
+
+  <div class="main">
+    <section class="card">
+      <div class="board" id="board" aria-label="Sector grid, row 8 at the top"></div>
+      <div class="controls">
+        <button id="first" type="button" aria-label="First step">⏮</button>
+        <button id="prev" type="button" aria-label="Previous step">◀</button>
+        <button id="play" type="button" aria-label="Play or pause">▶ Play</button>
+        <button id="next" type="button" aria-label="Next step">▶</button>
+        <button id="last" type="button" aria-label="Last step">⏭</button>
+        <input id="slider" type="range" min="0" value="0" aria-label="Step">
+        <select id="speed" aria-label="Playback speed">
+          <option value="1400">0.5×</option><option value="800" selected>1×</option><option value="400">2×</option>
+        </select>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="showBelief"> Belief map P(file)</label>
+        <label><input type="checkbox" id="showTruth"> Reveal truth (agent never sees this)</label>
+      </div>
+      <div class="legend">
+        <span><span class="sw" style="background:var(--unknown)"></span>Unknown</span>
+        <span><span class="sw" style="background:var(--safe)"></span>Proven safe</span>
+        <span><span class="sw" style="background:var(--visited)"></span>Visited</span>
+        <span><span class="sw" style="background:var(--mine)"></span>Proven mine</span>
+        <span><span class="sw" style="background:var(--cand);border-radius:50%"></span>File candidate</span>
+        <span><span class="sw" style="background:var(--accent);border-radius:50%"></span>Agent</span>
+        <span><span class="sw" style="outline:2px dashed var(--accent);outline-offset:-2px"></span>Next move</span>
+      </div>
+      <p class="kbd">Keys: ← → step · space play/pause</p>
+    </section>
+
+    <section class="card panel" id="panel" aria-live="polite"></section>
+  </div>
+</div>
+
+<script type="application/json" id="data">__MISSIONS__</script>
+<script>
+const MISSIONS = JSON.parse(document.getElementById("data").textContent);
+const DIRS = { N: [1, 0], S: [-1, 0], E: [0, 1], W: [0, -1] };
+let mi = 0, si = 0, timer = null;
+
+const $ = (id) => document.getElementById(id);
+const key = (c) => c[0] + "," + c[1];
+const esc = (s) => String(s).replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
+const fmtCell = (c) => "(" + c[0] + "," + c[1] + ")";
+
+// theme toggle (remembered per browser; works without storage too)
+(function () {
+  let saved = null;
+  try { saved = localStorage.getItem("dd-theme"); } catch (e) {}
+  if (saved) document.documentElement.dataset.theme = saved;
+  $("theme").onclick = () => {
+    const cur = document.documentElement.dataset.theme ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const nxt = cur === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = nxt;
+    try { localStorage.setItem("dd-theme", nxt); } catch (e) {}
+  };
+})();
+
+function buildTabs() {
+  $("tabs").innerHTML = MISSIONS.map((m, i) =>
+    `<button class="tab" role="tab" type="button" aria-selected="${i === mi}" data-i="${i}">${esc(m.title)}</button>`).join("");
+  $("tabs").querySelectorAll(".tab").forEach((b) => b.onclick = () => { stop(); mi = +b.dataset.i; si = 0; buildTabs(); render(); });
+}
+
+function summary(m) {
+  const s = m.summary;
+  const res = s.file_extracted ? `<span class="chip ok">✓ <b>File extracted</b></span>`
+    : (s.agent_alive ? `<span class="chip bad"><b>File not retrieved</b></span>` : `<span class="chip bad">✕ <b>Agent destroyed</b></span>`);
+  const alive = s.agent_alive ? `<span class="chip ok">Agent alive</span>` : "";
+  const risk = m.risky ? `<span class="chip warn">⚠ ${m.risky} calculated risk${m.risky > 1 ? "s" : ""}</span>`
+    : `<span class="chip ok">0 risky moves</span>`;
+  return `${res}${alive}<span class="chip">Actions used <b>${s.actions_used}</b> / 100</span>${risk}
+    <span class="chip">${esc(m.subtitle)}</span>`;
+}
+
+function nextCell(step) {
+  const a = step.action;
+  if (!Array.isArray(a) || a[0] !== "MOVE") return null;
+  const d = DIRS[a[1]], p = step.percept.pos;
+  return [p[0] + d[0], p[1] + d[1]];
+}
+
+function isRisk(step) { return step.proof.some((l) => l.includes("calculated risk")); }
+
+function renderBoard(m, step) {
+  const safe = new Set(step.safe.map(key)), visited = new Set(step.visited.map(key));
+  const mines = new Set(step.mines.map(key)), cands = new Set(step.candidates.map(key));
+  const showCands = !step.percept.has_file && step.candidates.length < 64;
+  const showBelief = $("showBelief").checked && step.p_file;
+  const showTruth = $("showTruth").checked;
+  const tMines = new Set(m.truth.mines.map(key)), tFile = key(m.truth.file);
+  const pos = key(step.percept.pos), nxt = nextCell(step), nk = nxt ? key(nxt) : null;
+  let html = "";
+  for (let r = 8; r >= 1; r--) {
+    html += `<div class="axis">${r}</div>`;
+    for (let c = 1; c <= 8; c++) {
+      const k = r + "," + c;
+      let cls = "cell", inner = "", label = [`row ${r} col ${c}`];
+      if (mines.has(k)) { cls += " mine"; inner += "✕"; label.push("proven mine"); }
+      else if (visited.has(k)) { cls += " visited"; label.push("visited"); }
+      else if (safe.has(k)) { cls += " safe"; label.push("proven safe"); }
+      else label.push("unknown");
+      if (k === nk) { cls += " next" + (isRisk(step) ? " risky" : ""); label.push("next move"); }
+      if (showBelief) {
+        const p = step.p_file[k] || 0;
+        if (p > 0.005) inner += `<span class="belief" style="opacity:${Math.min(0.85, 0.15 + Math.sqrt(p) * 0.7)}"></span>`;
+      }
+      if (showCands && cands.has(k) && k !== pos) { inner += `<span class="cand"></span>`; label.push("file candidate"); }
+      if (r === 1 && c === 1) inner += `<span class="mp">MP</span>`;
+      if (showTruth && tMines.has(k) && !mines.has(k)) inner += `<span class="truth">m</span>`;
+      if (showTruth && k === tFile && !step.percept.has_file) inner += `<span class="truth file">F</span>`;
+      if (k === pos) {
+        const dead = step.percept.agent_alive === false;
+        inner += `<span class="agent${step.percept.has_file ? " carry" : ""}">${dead ? "✕" : "A"}</span>`;
+        label.push("agent");
+      }
+      html += `<div class="${cls}" title="${label.join(", ")}" aria-label="${label.join(", ")}">${inner}</div>`;
+    }
+  }
+  html += `<div></div>` + [1, 2, 3, 4, 5, 6, 7, 8].map((c) => `<div class="axis">${c}</div>`).join("");
+  $("board").innerHTML = html;
+}
+
+function proofHtml(step) {
+  if (!step.proof.length) return "";
+  const bc = step.proof.filter((l) => l.startsWith("[BC]")).map((l) => l.slice(5));
+  const res = step.proof.filter((l) => l.startsWith("[RES]")).map((l) => l.slice(6));
+  const other = step.proof.filter((l) => !l.startsWith("[BC]") && !l.startsWith("[RES]"));
+  let h = "";
+  if (isRisk(step)) h += `<div class="section riskbox"><div class="label" style="color:var(--risk)">Calculated risk: no provably safe move</div><div class="mono">${esc(other.join("\n"))}</div></div>`;
+  else if (other.length) h += `<div class="section"><div class="label">Justification</div><div class="box mono">${esc(other.join("\n"))}</div></div>`;
+  if (bc.length) h += `<div class="section"><div class="label">First-order proof · backward chaining</div><div class="box mono">${esc(bc.join("\n"))}</div></div>`;
+  if (res.length) h += `<div class="section"><div class="label">Propositional proof · resolution refutation</div><div class="box mono">${esc(res.join("\n"))}</div></div>`;
+  return h;
+}
+
+function renderPanel(m, step) {
+  const p = step.percept;
+  const act = Array.isArray(step.action) ? step.action.join(" ") : step.action;
+  const chip = (k, v, cls = "") => `<span class="chip ${cls}">${k} <b>${esc(v)}</b></span>`;
+  const notes = m.notes.filter((n) => n.after_step === step.n - 1);
+  let h = `<div class="stephead"><h2>Step ${step.n} <span style="color:var(--muted);font-weight:400">of ${m.steps.length}</span></h2>
+    <span class="action">${esc(act)}</span></div>
+    <div class="section"><div class="label">Percept</div><div class="percepts">
+      ${chip("pos", fmtCell(p.pos))}${chip("tremor", p.tremor ? "yes" : "no", p.tremor ? "warn" : "")}
+      ${chip("signal", p.signal)}${chip("result", p.last_result, p.last_result === "MINE" ? "bad" : (p.last_result === "FOUND_FILE" || p.last_result === "EXTRACTED") ? "ok" : "")}
+      ${chip("carrying file", p.has_file ? "yes" : "no", p.has_file ? "ok" : "")}${chip("actions left", p.actions_left)}
+    </div></div>`;
+  if (step.decide) h += `<div class="section"><div class="label">Decision</div><div class="decide">${esc(step.decide)}</div></div>`;
+  h += `<div class="section"><div class="label">Knowledge base now</div><div class="percepts">
+      ${chip("proven safe", step.safe.length)}${chip("proven mines", step.mines.length ? step.mines.map(fmtCell).join(" ") : "none")}
+      ${chip("file candidates", p.has_file ? "file in hand" : step.candidates.length)}</div></div>`;
+  h += proofHtml(step);
+  for (const n of notes) {
+    h += `<div class="note"><div class="label">${esc(n.title)}</div><div class="box mono" style="max-height:340px">${esc(n.lines.join("\n"))}</div></div>`;
+  }
+  h += `<details class="section"><summary>TELL · forward chaining · ASK (full detail)</summary>
+    <div class="section"><div class="label">Told this step</div><div class="box mono">${esc(step.told.join("\n") || "(nothing new)")}</div></div>
+    ${step.fc ? `<div class="section"><div class="label">Derived by forward chaining</div><div class="box mono">${esc(step.fc.split("; ").join("\n"))}</div></div>` : ""}
+    <div class="section"><div class="label">Asked</div><div class="box mono">${esc(step.asked.map((a) => a[0] + " → " + a[1]).join("\n"))}</div></div>
+  </details>`;
+  $("panel").innerHTML = h;
+}
+
+function render() {
+  const m = MISSIONS[mi], step = m.steps[si];
+  $("summary").innerHTML = summary(m);
+  $("slider").max = m.steps.length - 1;
+  $("slider").value = si;
+  $("showBelief").disabled = !step.p_file;
+  $("showBelief").parentElement.style.opacity = step.p_file ? 1 : 0.5;
+  renderBoard(m, step);
+  renderPanel(m, step);
+}
+
+function go(i) { const n = MISSIONS[mi].steps.length; si = Math.max(0, Math.min(n - 1, i)); render(); }
+function stop() { clearInterval(timer); timer = null; $("play").textContent = "▶ Play"; }
+function play() {
+  if (timer) return stop();
+  if (si >= MISSIONS[mi].steps.length - 1) si = 0;
+  $("play").textContent = "⏸ Pause";
+  timer = setInterval(() => {
+    if (si >= MISSIONS[mi].steps.length - 1) return stop();
+    go(si + 1);
+  }, +$("speed").value);
+}
+
+$("first").onclick = () => { stop(); go(0); };
+$("prev").onclick = () => { stop(); go(si - 1); };
+$("next").onclick = () => { stop(); go(si + 1); };
+$("last").onclick = () => { stop(); go(MISSIONS[mi].steps.length - 1); };
+$("play").onclick = play;
+$("speed").onchange = () => { if (timer) { stop(); play(); } };
+$("slider").oninput = (e) => { stop(); go(+e.target.value); };
+$("showBelief").onchange = render;
+$("showTruth").onchange = render;
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" && e.target.type === "range") return;
+  if (e.key === "ArrowRight") { stop(); go(si + 1); }
+  else if (e.key === "ArrowLeft") { stop(); go(si - 1); }
+  else if (e.key === " ") { e.preventDefault(); play(); }
+});
+
+// Deep link: replay.html#m=2&s=9 opens mission 3 at step 10; &theme=light|dark
+(function () {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.has("m")) mi = Math.max(0, Math.min(MISSIONS.length - 1, +h.get("m") || 0));
+  if (h.has("s")) si = Math.max(0, Math.min(MISSIONS[mi].steps.length - 1, +h.get("s") || 0));
+  if (h.get("theme")) document.documentElement.dataset.theme = h.get("theme");
+  if (h.get("truth") === "1") $("showTruth").checked = true;
+  if (h.get("belief") === "1") $("showBelief").checked = true;
+})();
+buildTabs();
+render();
+</script>
+</body>
+</html>

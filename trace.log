@@ -1,0 +1,743 @@
+OPERATION DEAD DROP - proof trace  map=map_B
+Level 1: propositional KB (Mine_r_c, File_r_c, Tremor_r_c, Strong/Weak/NoSig_r_c),
+         ASK by resolution refutation.
+Level 2: first-order Horn rules, forward chaining (FC) after every percept,
+         backward chaining (BC) proof for every move:
+         R1: Safe(?x) ⇐ Visited(?x)
+         R2: Safe(?x) ⇐ Visited(?y) ∧ NoTremor(?y) ∧ Adjacent(?x,?y)
+         R3: Safe(?x) ⇐ FileAt(?x)
+         R4: Safe(?x) ⇐ AllMinesFound() ∧ NotMine(?x)
+         R5: Mine(?x) ⇐ Visited(?y) ∧ Tremor(?y) ∧ OnlyUnsafeNeighbour(?x,?y)
+         R6: Eliminated(?x) ⇐ Searched(?x)
+         R7: Eliminated(?x) ⇐ Visited(?y) ∧ NoSignal(?y) ∧ Within2(?x,?y)
+         R8: Eliminated(?x) ⇐ Visited(?y) ∧ Strong(?y) ∧ NotDist(?x,?y,1)
+         R9: Eliminated(?x) ⇐ Visited(?y) ∧ Weak(?y) ∧ NotDist(?x,?y,2)
+         R10: FileAt(?x) ⇐ PickedUp(?x)
+         R11: FileAt(?x) ⇐ OnlyCandidate(?x)
+         R12: Reachable(?x) ⇐ Safe(?x) ∧ Adjacent(?x,?y) ∧ Reachable(?y)
+         R13: Retrievable() ⇐ FileAt(?x) ∧ Reachable(?x)
+Legend: TELL = facts told this step, FC = facts newly derived by forward chaining,
+        PROOF[BC] = first-order proof tree, PROOF[RES] = propositional resolution proof.
+INTEL    threshold=0.57 trusted=[R01 FILE(8, 1) q=0.70, R06 FILE(8, 1) q=0.94, R08 MINE(8, 4) q=0.88, R11 MINE(4, 6) q=0.81] top file cells=(8, 1):0.99, (8, 2):0.01, (7, 1):0.00
+
+----- PRE-MISSION BELIEF MAP (intel + regression + clustering; priors only, never KB facts) -----
+         P(file) %      1    2    3    4    5    6    7    8
+         row 8      99    1    0    0    0    0    0    0
+         row 7       0    0    0    0    0    0    0    0
+         row 6       0    0    0    0    0    0    0    0
+         row 5       0    0    0    0    0    0    0    0
+         row 4       0    0    0    0    0    0    0    0
+         row 3       0    0    0    0    0    0    0    0
+         row 2       0    0    0    0    0    0    0    0
+         row 1       0    0    0    0    0    0    0    0
+         
+         P(mine) %      1    2    3    4    5    6    7    8
+         row 8       0    7    7   89    7    7    7    7
+         row 7       7    7    7    7    7    7    7    7
+         row 6       7    7    7    7    7    7    7    7
+         row 5       7    7    7    7    7    7    7    7
+         row 4       7    7    7    7    7   83    7    7
+         row 3       7    7    7    7    7    7    7    7
+         row 2       0    7    7    7    7    7    7    7
+         row 1       0    0    7    7    7    7    7    7
+
+===== STEP 1 =====
+PERCEPT  pos=(1, 1) tremor=False signal=NONE result=START has_file=False left=100
+TELL     ¬Mine_1_1; ¬Tremor_1_1; ¬Strong_1_1; ¬Weak_1_1; NoSig_1_1; DROP intel R13 FILE(3, 1) (contradicted by sensors)
+FC       Eliminated([1,2]), Eliminated([1,3]), Eliminated([2,1]), Eliminated([2,2]), Eliminated([3,1]); Reachable([1,2]), Reachable([2,1])
+ASK      safe cells -> 3
+ASK      mines -> []
+ASK      file candidates -> 59
+ASK      Safe([2,1]) by BC -> True
+ASK      ¬Mine_2_1 by resolution -> True
+DECIDE   target (2, 1): lowest expected cost 7.01 (rules out 0% of file belief, 59 candidates)
+PROOF    [BC] Safe([2,1])   [background fact]
+PROOF    [RES] ¬Mine_2_1  <=  C2 [MP clear] {¬Mine_2_1}
+PROOF    [RES] negated goal {Mine_2_1} + ¬Mine_2_1  =>  {}   QED
+ACTION   ('MOVE', 'N')
+
+===== STEP 2 =====
+PERCEPT  pos=(2, 1) tremor=False signal=NONE result=OK has_file=False left=99
+TELL     ¬Mine_2_1; ¬File_2_1; ¬Tremor_2_1; ¬Strong_2_1; ¬Weak_2_1; NoSig_2_1
+FC       Safe([3,1]), Safe([2,2]); Eliminated([1,1]), Eliminated([2,3]), Eliminated([3,2]), Eliminated([4,1]); Reachable([3,1]), Reachable([2,2])
+ASK      safe cells -> 5
+ASK      mines -> []
+ASK      file candidates -> 55
+ASK      Safe([3,1]) by BC -> True
+ASK      ¬Mine_3_1 by resolution -> True
+DECIDE   target (3, 1): lowest expected cost 6.01 (rules out 0% of file belief, 55 candidates)
+PROOF    [BC] Safe([3,1])   [R2]
+PROOF    [BC]   Visited([2,1])   [percept fact]
+PROOF    [BC]   NoTremor([2,1])   [percept fact]
+PROOF    [BC]   Adjacent([3,1],[2,1])   [built-in]
+PROOF    [RES] ¬Tremor_2_1  <=  C2232 [percept (2, 1)] {¬Tremor_2_1}
+PROOF    [RES] ¬Mine_3_1  <=  resolve C2229 [tremor rule (2, 1)] {¬Mine_3_1 ∨ Tremor_2_1} with ¬Tremor_2_1
+PROOF    [RES] negated goal {Mine_3_1} + ¬Mine_3_1  =>  {}   QED
+ACTION   ('MOVE', 'N')
+
+===== STEP 3 =====
+PERCEPT  pos=(3, 1) tremor=False signal=NONE result=OK has_file=False left=98
+TELL     ¬Mine_3_1; ¬File_3_1; ¬Tremor_3_1; ¬Strong_3_1; ¬Weak_3_1; NoSig_3_1
+FC       Safe([4,1]), Safe([3,2]); Eliminated([3,3]), Eliminated([4,2]), Eliminated([5,1]); Reachable([4,1]), Reachable([3,2])
+ASK      safe cells -> 7
+ASK      mines -> []
+ASK      file candidates -> 52
+ASK      Safe([4,1]) by BC -> True
+ASK      ¬Mine_4_1 by resolution -> True
+DECIDE   target (4, 1): lowest expected cost 5.01 (rules out 0% of file belief, 52 candidates)
+PROOF    [BC] Safe([4,1])   [R2]
+PROOF    [BC]   Visited([3,1])   [percept fact]
+PROOF    [BC]   NoTremor([3,1])   [percept fact]
+PROOF    [BC]   Adjacent([4,1],[3,1])   [built-in]
+PROOF    [RES] ¬Tremor_3_1  <=  C2380 [percept (3, 1)] {¬Tremor_3_1}
+PROOF    [RES] ¬Mine_4_1  <=  resolve C2377 [tremor rule (3, 1)] {¬Mine_4_1 ∨ Tremor_3_1} with ¬Tremor_3_1
+PROOF    [RES] negated goal {Mine_4_1} + ¬Mine_4_1  =>  {}   QED
+ACTION   ('MOVE', 'N')
+
+===== STEP 4 =====
+PERCEPT  pos=(4, 1) tremor=False signal=NONE result=OK has_file=False left=97
+TELL     ¬Mine_4_1; ¬File_4_1; ¬Tremor_4_1; ¬Strong_4_1; ¬Weak_4_1; NoSig_4_1
+FC       Safe([5,1]), Safe([4,2]); Eliminated([4,3]), Eliminated([5,2]), Eliminated([6,1]); Reachable([5,1]), Reachable([4,2])
+ASK      safe cells -> 9
+ASK      mines -> []
+ASK      file candidates -> 49
+ASK      Safe([5,1]) by BC -> True
+ASK      ¬Mine_5_1 by resolution -> True
+DECIDE   target (5, 1): lowest expected cost 4.01 (rules out 0% of file belief, 49 candidates)
+PROOF    [BC] Safe([5,1])   [R2]
+PROOF    [BC]   Visited([4,1])   [percept fact]
+PROOF    [BC]   NoTremor([4,1])   [percept fact]
+PROOF    [BC]   Adjacent([5,1],[4,1])   [built-in]
+PROOF    [RES] ¬Tremor_4_1  <=  C2529 [percept (4, 1)] {¬Tremor_4_1}
+PROOF    [RES] ¬Mine_5_1  <=  resolve C2526 [tremor rule (4, 1)] {¬Mine_5_1 ∨ Tremor_4_1} with ¬Tremor_4_1
+PROOF    [RES] negated goal {Mine_5_1} + ¬Mine_5_1  =>  {}   QED
+ACTION   ('MOVE', 'N')
+
+===== STEP 5 =====
+PERCEPT  pos=(5, 1) tremor=True signal=NONE result=OK has_file=False left=96
+TELL     ¬Mine_5_1; ¬File_5_1; Tremor_5_1; ¬Strong_5_1; ¬Weak_5_1; NoSig_5_1
+FC       Eliminated([5,3]), Eliminated([6,2]), Eliminated([7,1])
+ASK      safe cells -> 9
+ASK      mines -> []
+ASK      file candidates -> 46
+ASK      Safe([4,1]) by BC -> True
+ASK      ¬Mine_4_1 by resolution -> True
+DECIDE   target (4, 2): lowest expected cost 6.99 (rules out 0% of file belief, 46 candidates)
+PROOF    [BC] Safe([4,1])   [R1]
+PROOF    [BC]   Visited([4,1])   [percept fact]
+PROOF    [RES] ¬Tremor_3_1  <=  C2380 [percept (3, 1)] {¬Tremor_3_1}
+PROOF    [RES] ¬Mine_4_1  <=  resolve C2377 [tremor rule (3, 1)] {¬Mine_4_1 ∨ Tremor_3_1} with ¬Tremor_3_1
+PROOF    [RES] negated goal {Mine_4_1} + ¬Mine_4_1  =>  {}   QED
+ACTION   ('MOVE', 'S')
+
+===== STEP 6 =====
+PERCEPT  pos=(4, 1) tremor=False signal=NONE result=OK has_file=False left=95
+TELL     ¬Mine_4_1; ¬File_4_1; ¬Tremor_4_1; ¬Strong_4_1; ¬Weak_4_1; NoSig_4_1
+ASK      safe cells -> 9
+ASK      mines -> []
+ASK      file candidates -> 46
+ASK      Safe([4,2]) by BC -> True
+ASK      ¬Mine_4_2 by resolution -> True
+DECIDE   target (4, 2): lowest expected cost 5.99 (rules out 0% of file belief, 46 candidates)
+PROOF    [BC] Safe([4,2])   [R2]
+PROOF    [BC]   Visited([4,1])   [percept fact]
+PROOF    [BC]   NoTremor([4,1])   [percept fact]
+PROOF    [BC]   Adjacent([4,2],[4,1])   [built-in]
+PROOF    [RES] ¬Tremor_4_1  <=  C2529 [percept (4, 1)] {¬Tremor_4_1}
+PROOF    [RES] ¬Mine_4_2  <=  resolve C2528 [tremor rule (4, 1)] {¬Mine_4_2 ∨ Tremor_4_1} with ¬Tremor_4_1
+PROOF    [RES] negated goal {Mine_4_2} + ¬Mine_4_2  =>  {}   QED
+ACTION   ('MOVE', 'E')
+
+===== STEP 7 =====
+PERCEPT  pos=(4, 2) tremor=True signal=NONE result=OK has_file=False left=94
+TELL     ¬Mine_4_2; ¬File_4_2; Tremor_4_2; ¬Strong_4_2; ¬Weak_4_2; NoSig_4_2
+FC       Eliminated([4,4])
+ASK      safe cells -> 9
+ASK      mines -> []
+ASK      file candidates -> 45
+ASK      Safe([3,2]) by BC -> True
+ASK      ¬Mine_3_2 by resolution -> True
+DECIDE   target (3, 2): lowest expected cost 6.99 (rules out 0% of file belief, 45 candidates)
+PROOF    [BC] Safe([3,2])   [R2]
+PROOF    [BC]   Visited([3,1])   [percept fact]
+PROOF    [BC]   NoTremor([3,1])   [percept fact]
+PROOF    [BC]   Adjacent([3,2],[3,1])   [built-in]
+PROOF    [RES] ¬Tremor_3_1  <=  C2380 [percept (3, 1)] {¬Tremor_3_1}
+PROOF    [RES] ¬Mine_3_2  <=  resolve C2379 [tremor rule (3, 1)] {¬Mine_3_2 ∨ Tremor_3_1} with ¬Tremor_3_1
+PROOF    [RES] negated goal {Mine_3_2} + ¬Mine_3_2  =>  {}   QED
+ACTION   ('MOVE', 'S')
+
+===== STEP 8 =====
+PERCEPT  pos=(3, 2) tremor=False signal=NONE result=OK has_file=False left=93
+TELL     ¬Mine_3_2; ¬File_3_2; ¬Tremor_3_2; ¬Strong_3_2; ¬Weak_3_2; NoSig_3_2
+FC       Safe([3,3]); Eliminated([3,4]); Reachable([3,3])
+ASK      safe cells -> 10
+ASK      mines -> []
+ASK      file candidates -> 44
+ASK      Safe([3,3]) by BC -> True
+ASK      ¬Mine_3_3 by resolution -> True
+DECIDE   target (3, 3): lowest expected cost 7.99 (rules out 0% of file belief, 44 candidates)
+PROOF    [BC] Safe([3,3])   [R2]
+PROOF    [BC]   Visited([3,2])   [percept fact]
+PROOF    [BC]   NoTremor([3,2])   [percept fact]
+PROOF    [BC]   Adjacent([3,3],[3,2])   [built-in]
+PROOF    [RES] ¬Tremor_3_2  <=  C2981 [percept (3, 2)] {¬Tremor_3_2}
+PROOF    [RES] ¬Mine_3_3  <=  resolve C2979 [tremor rule (3, 2)] {¬Mine_3_3 ∨ Tremor_3_2} with ¬Tremor_3_2
+PROOF    [RES] negated goal {Mine_3_3} + ¬Mine_3_3  =>  {}   QED
+ACTION   ('MOVE', 'E')
+
+----- SHOWCASE RESOLUTION PROOF: mine at (5, 2) -----
+         goal Mine_5_2; negated goal G = {¬Mine_5_2}
+         input clauses:
+           C2377 [tremor rule (3, 1)] {¬Mine_4_1 ∨ Tremor_3_1}
+           C2379 [tremor rule (3, 1)] {¬Mine_3_2 ∨ Tremor_3_1}
+           C2380 [percept (3, 1)] {¬Tremor_3_1}
+           C2823 [tremor rule (4, 2)] {Mine_3_2 ∨ Mine_4_1 ∨ Mine_4_3 ∨ Mine_5_2 ∨ ¬Tremor_4_2}
+           C2828 [percept (4, 2)] {Tremor_4_2}
+           C3130 [tremor rule (3, 3)] {¬Mine_4_3 ∨ Tremor_3_3}
+           C3134 [percept (3, 3)] {¬Tremor_3_3}
+         R1 = resolve(G, C2823) = {Mine_3_2 ∨ Mine_4_1 ∨ Mine_4_3 ∨ ¬Tremor_4_2}
+         R2 = resolve(R1, C2828) = {Mine_3_2 ∨ Mine_4_1 ∨ Mine_4_3}
+         R3 = resolve(R2, C2377) = {Mine_3_2 ∨ Mine_4_3 ∨ Tremor_3_1}
+         R4 = resolve(R3, C2379) = {Mine_4_3 ∨ Tremor_3_1}
+         R5 = resolve(R4, C2380) = {Mine_4_3}
+         R6 = resolve(R5, C3130) = {Tremor_3_3}
+         R7 = resolve(R6, C3134) = {} (empty clause)
+         empty clause derived, so KB ⊨ Mine_5_2   QED
+
+===== STEP 9 =====
+PERCEPT  pos=(3, 3) tremor=False signal=NONE result=OK has_file=False left=92
+TELL     ¬Mine_3_3; ¬File_3_3; ¬Tremor_3_3; ¬Strong_3_3; ¬Weak_3_3; NoSig_3_3; DROP intel R04 CLEAR(5, 2) (contradicted by sensors)
+FC       Safe([4,3]), Safe([2,3]), Safe([3,4]); Mine([5,2]); Eliminated([2,4]), Eliminated([3,5]); Reachable([4,3]), Reachable([2,3]), Reachable([3,4])
+ASK      safe cells -> 13
+ASK      mines -> [(5, 2)]
+ASK      file candidates -> 42
+ASK      Safe([4,3]) by BC -> True
+ASK      ¬Mine_4_3 by resolution -> True
+DECIDE   target (4, 3): lowest expected cost 6.99 (rules out 0% of file belief, 42 candidates)
+PROOF    [BC] Safe([4,3])   [R2]
+PROOF    [BC]   Visited([3,3])   [percept fact]
+PROOF    [BC]   NoTremor([3,3])   [percept fact]
+PROOF    [BC]   Adjacent([4,3],[3,3])   [built-in]
+PROOF    [RES] ¬Tremor_3_3  <=  C3134 [percept (3, 3)] {¬Tremor_3_3}
+PROOF    [RES] ¬Mine_4_3  <=  resolve C3130 [tremor rule (3, 3)] {¬Mine_4_3 ∨ Tremor_3_3} with ¬Tremor_3_3
+PROOF    [RES] negated goal {Mine_4_3} + ¬Mine_4_3  =>  {}   QED
+ACTION   ('MOVE', 'N')
+
+===== STEP 10 =====
+PERCEPT  pos=(4, 3) tremor=False signal=NONE result=OK has_file=False left=91
+TELL     ¬Mine_4_3; ¬File_4_3; ¬Tremor_4_3; ¬Strong_4_3; ¬Weak_4_3; NoSig_4_3
+FC       Safe([5,3]), Safe([4,4]); Eliminated([4,5]), Eliminated([5,4]), Eliminated([6,3]); Reachable([5,3]), Reachable([4,4])
+ASK      safe cells -> 15
+ASK      mines -> [(5, 2)]
+ASK      file candidates -> 39
+ASK      Safe([5,3]) by BC -> True
+ASK      ¬Mine_5_3 by resolution -> True
+DECIDE   target (5, 3): lowest expected cost 5.99 (rules out 0% of file belief, 39 candidates)
+PROOF    [BC] Safe([5,3])   [R2]
+PROOF    [BC]   Visited([4,3])   [percept fact]
+PROOF    [BC]   NoTremor([4,3])   [percept fact]
+PROOF    [BC]   Adjacent([5,3],[4,3])   [built-in]
+PROOF    [RES] ¬Tremor_4_3  <=  C3288 [percept (4, 3)] {¬Tremor_4_3}
+PROOF    [RES] ¬Mine_5_3  <=  resolve C3284 [tremor rule (4, 3)] {¬Mine_5_3 ∨ Tremor_4_3} with ¬Tremor_4_3
+PROOF    [RES] negated goal {Mine_5_3} + ¬Mine_5_3  =>  {}   QED
+ACTION   ('MOVE', 'N')
+
+===== STEP 11 =====
+PERCEPT  pos=(5, 3) tremor=True signal=NONE result=OK has_file=False left=90
+TELL     ¬Mine_5_3; ¬File_5_3; Tremor_5_3; ¬Strong_5_3; ¬Weak_5_3; NoSig_5_3
+FC       Eliminated([5,5]), Eliminated([6,4]), Eliminated([7,3])
+ASK      safe cells -> 15
+ASK      mines -> [(5, 2)]
+ASK      file candidates -> 36
+ASK      Safe([4,3]) by BC -> True
+ASK      ¬Mine_4_3 by resolution -> True
+DECIDE   target (4, 4): lowest expected cost 8.99 (rules out 0% of file belief, 36 candidates)
+PROOF    [BC] Safe([4,3])   [R1]
+PROOF    [BC]   Visited([4,3])   [percept fact]
+PROOF    [RES] ¬Tremor_3_3  <=  C3134 [percept (3, 3)] {¬Tremor_3_3}
+PROOF    [RES] ¬Mine_4_3  <=  resolve C3130 [tremor rule (3, 3)] {¬Mine_4_3 ∨ Tremor_3_3} with ¬Tremor_3_3
+PROOF    [RES] negated goal {Mine_4_3} + ¬Mine_4_3  =>  {}   QED
+ACTION   ('MOVE', 'S')
+
+===== STEP 12 =====
+PERCEPT  pos=(4, 3) tremor=False signal=NONE result=OK has_file=False left=89
+TELL     ¬Mine_4_3; ¬File_4_3; ¬Tremor_4_3; ¬Strong_4_3; ¬Weak_4_3; NoSig_4_3
+ASK      safe cells -> 15
+ASK      mines -> [(5, 2)]
+ASK      file candidates -> 36
+ASK      Safe([4,4]) by BC -> True
+ASK      ¬Mine_4_4 by resolution -> True
+DECIDE   target (4, 4): lowest expected cost 7.99 (rules out 0% of file belief, 36 candidates)
+PROOF    [BC] Safe([4,4])   [R2]
+PROOF    [BC]   Visited([4,3])   [percept fact]
+PROOF    [BC]   NoTremor([4,3])   [percept fact]
+PROOF    [BC]   Adjacent([4,4],[4,3])   [built-in]
+PROOF    [RES] ¬Tremor_4_3  <=  C3288 [percept (4, 3)] {¬Tremor_4_3}
+PROOF    [RES] ¬Mine_4_4  <=  resolve C3286 [tremor rule (4, 3)] {¬Mine_4_4 ∨ Tremor_4_3} with ¬Tremor_4_3
+PROOF    [RES] negated goal {Mine_4_4} + ¬Mine_4_4  =>  {}   QED
+ACTION   ('MOVE', 'E')
+
+===== STEP 13 =====
+PERCEPT  pos=(4, 4) tremor=False signal=NONE result=OK has_file=False left=88
+TELL     ¬Mine_4_4; ¬File_4_4; ¬Tremor_4_4; ¬Strong_4_4; ¬Weak_4_4; NoSig_4_4
+FC       Safe([5,4]), Safe([4,5]); Eliminated([4,6]); Reachable([5,4]), Reachable([4,5])
+ASK      safe cells -> 17
+ASK      mines -> [(5, 2)]
+ASK      file candidates -> 35
+ASK      Safe([5,4]) by BC -> True
+ASK      ¬Mine_5_4 by resolution -> True
+DECIDE   target (5, 4): lowest expected cost 6.99 (rules out 0% of file belief, 35 candidates)
+PROOF    [BC] Safe([5,4])   [R2]
+PROOF    [BC]   Visited([4,4])   [percept fact]
+PROOF    [BC]   NoTremor([4,4])   [percept fact]
+PROOF    [BC]   Adjacent([5,4],[4,4])   [built-in]
+PROOF    [RES] ¬Tremor_4_4  <=  C3596 [percept (4, 4)] {¬Tremor_4_4}
+PROOF    [RES] ¬Mine_5_4  <=  resolve C3592 [tremor rule (4, 4)] {¬Mine_5_4 ∨ Tremor_4_4} with ¬Tremor_4_4
+PROOF    [RES] negated goal {Mine_5_4} + ¬Mine_5_4  =>  {}   QED
+ACTION   ('MOVE', 'N')
+
+===== STEP 14 =====
+PERCEPT  pos=(5, 4) tremor=False signal=NONE result=OK has_file=False left=87
+TELL     ¬Mine_5_4; ¬File_5_4; ¬Tremor_5_4; ¬Strong_5_4; ¬Weak_5_4; NoSig_5_4
+FC       Safe([6,4]), Safe([5,5]); Eliminated([5,6]), Eliminated([6,5]), Eliminated([7,4]); Reachable([6,4]), Reachable([5,5])
+ASK      safe cells -> 19
+ASK      mines -> [(5, 2)]
+ASK      file candidates -> 32
+ASK      Safe([6,4]) by BC -> True
+ASK      ¬Mine_6_4 by resolution -> True
+DECIDE   target (6, 4): lowest expected cost 5.99 (rules out 0% of file belief, 32 candidates)
+PROOF    [BC] Safe([6,4])   [R2]
+PROOF    [BC]   Visited([5,4])   [percept fact]
+PROOF    [BC]   NoTremor([5,4])   [percept fact]
+PROOF    [BC]   Adjacent([6,4],[5,4])   [built-in]
+PROOF    [RES] ¬Tremor_5_4  <=  C3750 [percept (5, 4)] {¬Tremor_5_4}
+PROOF    [RES] ¬Mine_6_4  <=  resolve C3746 [tremor rule (5, 4)] {¬Mine_6_4 ∨ Tremor_5_4} with ¬Tremor_5_4
+PROOF    [RES] negated goal {Mine_6_4} + ¬Mine_6_4  =>  {}   QED
+ACTION   ('MOVE', 'N')
+
+===== STEP 15 =====
+PERCEPT  pos=(6, 4) tremor=False signal=NONE result=OK has_file=False left=86
+TELL     ¬Mine_6_4; ¬File_6_4; ¬Tremor_6_4; ¬Strong_6_4; ¬Weak_6_4; NoSig_6_4
+FC       Safe([7,4]), Safe([6,5]), Safe([6,3]); Eliminated([6,6]), Eliminated([7,5]), Eliminated([8,4]); Reachable([7,4]), Reachable([6,5]), Reachable([6,3])
+ASK      safe cells -> 22
+ASK      mines -> [(5, 2)]
+ASK      file candidates -> 29
+ASK      Safe([7,4]) by BC -> True
+ASK      ¬Mine_7_4 by resolution -> True
+DECIDE   target (7, 4): lowest expected cost 4.99 (rules out 0% of file belief, 29 candidates)
+PROOF    [BC] Safe([7,4])   [R2]
+PROOF    [BC]   Visited([6,4])   [percept fact]
+PROOF    [BC]   NoTremor([6,4])   [percept fact]
+PROOF    [BC]   Adjacent([7,4],[6,4])   [built-in]
+PROOF    [RES] ¬Tremor_6_4  <=  C3904 [percept (6, 4)] {¬Tremor_6_4}
+PROOF    [RES] ¬Mine_7_4  <=  resolve C3900 [tremor rule (6, 4)] {¬Mine_7_4 ∨ Tremor_6_4} with ¬Tremor_6_4
+PROOF    [RES] negated goal {Mine_7_4} + ¬Mine_7_4  =>  {}   QED
+ACTION   ('MOVE', 'N')
+
+===== STEP 16 =====
+PERCEPT  pos=(7, 4) tremor=True signal=NONE result=OK has_file=False left=85
+TELL     ¬Mine_7_4; ¬File_7_4; Tremor_7_4; ¬Strong_7_4; ¬Weak_7_4; NoSig_7_4
+FC       Eliminated([7,2]), Eliminated([7,6]), Eliminated([8,3]), Eliminated([8,5])
+ASK      safe cells -> 22
+ASK      mines -> [(5, 2)]
+ASK      file candidates -> 25
+ASK      Safe([6,4]) by BC -> True
+ASK      ¬Mine_6_4 by resolution -> True
+DECIDE   target (6, 3): lowest expected cost 5.99 (rules out 0% of file belief, 25 candidates)
+PROOF    [BC] Safe([6,4])   [R1]
+PROOF    [BC]   Visited([6,4])   [percept fact]
+PROOF    [RES] ¬Tremor_5_4  <=  C3750 [percept (5, 4)] {¬Tremor_5_4}
+PROOF    [RES] ¬Mine_6_4  <=  resolve C3746 [tremor rule (5, 4)] {¬Mine_6_4 ∨ Tremor_5_4} with ¬Tremor_5_4
+PROOF    [RES] negated goal {Mine_6_4} + ¬Mine_6_4  =>  {}   QED
+ACTION   ('MOVE', 'S')
+
+===== STEP 17 =====
+PERCEPT  pos=(6, 4) tremor=False signal=NONE result=OK has_file=False left=84
+TELL     ¬Mine_6_4; ¬File_6_4; ¬Tremor_6_4; ¬Strong_6_4; ¬Weak_6_4; NoSig_6_4
+ASK      safe cells -> 22
+ASK      mines -> [(5, 2)]
+ASK      file candidates -> 25
+ASK      Safe([6,3]) by BC -> True
+ASK      ¬Mine_6_3 by resolution -> True
+DECIDE   target (6, 3): lowest expected cost 4.99 (rules out 0% of file belief, 25 candidates)
+PROOF    [BC] Safe([6,3])   [R2]
+PROOF    [BC]   Visited([6,4])   [percept fact]
+PROOF    [BC]   NoTremor([6,4])   [percept fact]
+PROOF    [BC]   Adjacent([6,3],[6,4])   [built-in]
+PROOF    [RES] ¬Tremor_6_4  <=  C3904 [percept (6, 4)] {¬Tremor_6_4}
+PROOF    [RES] ¬Mine_6_3  <=  resolve C3903 [tremor rule (6, 4)] {¬Mine_6_3 ∨ Tremor_6_4} with ¬Tremor_6_4
+PROOF    [RES] negated goal {Mine_6_3} + ¬Mine_6_3  =>  {}   QED
+ACTION   ('MOVE', 'W')
+
+===== STEP 18 =====
+PERCEPT  pos=(6, 3) tremor=False signal=NONE result=OK has_file=False left=83
+TELL     ¬Mine_6_3; ¬File_6_3; ¬Tremor_6_3; ¬Strong_6_3; ¬Weak_6_3; NoSig_6_3
+FC       Safe([7,3]), Safe([6,2]); Reachable([7,3]), Reachable([6,2])
+ASK      safe cells -> 24
+ASK      mines -> [(5, 2)]
+ASK      file candidates -> 25
+ASK      Safe([7,3]) by BC -> True
+ASK      ¬Mine_7_3 by resolution -> True
+DECIDE   target (7, 3): lowest expected cost 3.94 (rules out 2% of file belief, 25 candidates)
+PROOF    [BC] Safe([7,3])   [R2]
+PROOF    [BC]   Visited([6,3])   [percept fact]
+PROOF    [BC]   NoTremor([6,3])   [percept fact]
+PROOF    [BC]   Adjacent([7,3],[6,3])   [built-in]
+PROOF    [RES] ¬Tremor_6_3  <=  C4211 [percept (6, 3)] {¬Tremor_6_3}
+PROOF    [RES] ¬Mine_7_3  <=  resolve C4207 [tremor rule (6, 3)] {¬Mine_7_3 ∨ Tremor_6_3} with ¬Tremor_6_3
+PROOF    [RES] negated goal {Mine_7_3} + ¬Mine_7_3  =>  {}   QED
+ACTION   ('MOVE', 'N')
+
+===== STEP 19 =====
+PERCEPT  pos=(7, 3) tremor=False signal=NONE result=OK has_file=False left=82
+TELL     ¬Mine_7_3; ¬File_7_3; ¬Tremor_7_3; ¬Strong_7_3; ¬Weak_7_3; NoSig_7_3
+FC       Safe([8,3]), Safe([7,2]); Eliminated([8,2]); Reachable([8,3]), Reachable([7,2])
+ASK      safe cells -> 26
+ASK      mines -> [(5, 2)]
+ASK      file candidates -> 24
+ASK      Safe([8,3]) by BC -> True
+ASK      ¬Mine_8_3 by resolution -> True
+DECIDE   target (8, 3): lowest expected cost 3.00 (rules out 0% of file belief, 24 candidates)
+PROOF    [BC] Safe([8,3])   [R2]
+PROOF    [BC]   Visited([7,3])   [percept fact]
+PROOF    [BC]   NoTremor([7,3])   [percept fact]
+PROOF    [BC]   Adjacent([8,3],[7,3])   [built-in]
+PROOF    [RES] ¬Tremor_7_3  <=  C4365 [percept (7, 3)] {¬Tremor_7_3}
+PROOF    [RES] ¬Mine_8_3  <=  resolve C4361 [tremor rule (7, 3)] {¬Mine_8_3 ∨ Tremor_7_3} with ¬Tremor_7_3
+PROOF    [RES] negated goal {Mine_8_3} + ¬Mine_8_3  =>  {}   QED
+ACTION   ('MOVE', 'N')
+
+----- SHOWCASE RESOLUTION PROOF: file pinned to (8, 1) from the readings -----
+         goal File_8_1; negated goal G = {¬File_8_1}
+         input clauses:
+           C3431 [signal rule (4, 3)] {¬File_6_3 ∨ ¬NoSig_4_3}
+           C3434 [percept (4, 3)] {NoSig_4_3}
+           C3585 [signal rule (5, 3)] {¬File_7_3 ∨ ¬NoSig_5_3}
+           C3588 [percept (5, 3)] {NoSig_5_3}
+           C3893 [signal rule (5, 4)] {¬File_7_4 ∨ ¬NoSig_5_4}
+           C3896 [percept (5, 4)] {NoSig_5_4}
+           C4047 [signal rule (6, 4)] {¬File_8_4 ∨ ¬NoSig_6_4}
+           C4050 [percept (6, 4)] {NoSig_6_4}
+           C4197 [signal rule (7, 4)] {¬File_7_2 ∨ ¬NoSig_7_4}
+           C4200 [signal rule (7, 4)] {¬File_8_5 ∨ ¬NoSig_7_4}
+           C4203 [percept (7, 4)] {NoSig_7_4}
+           C4506 [signal rule (7, 3)] {¬File_8_2 ∨ ¬NoSig_7_3}
+           C4510 [percept (7, 3)] {NoSig_7_3}
+           C4648 [signal rule (8, 3)] {File_6_3 ∨ File_7_2 ∨ File_7_3 ∨ File_7_4 ∨ File_8_1 ∨ File_8_2 ∨ File_8_4 ∨ File_8_5 ∨ NoSig_8_3}
+           C4659 [percept (8, 3)] {¬NoSig_8_3}
+         R1 = resolve(G, C4648) = {File_6_3 ∨ File_7_2 ∨ File_7_3 ∨ File_7_4 ∨ File_8_2 ∨ File_8_4 ∨ File_8_5 ∨ NoSig_8_3}
+         R2 = resolve(R1, C4659) = {File_6_3 ∨ File_7_2 ∨ File_7_3 ∨ File_7_4 ∨ File_8_2 ∨ File_8_4 ∨ File_8_5}
+         R3 = resolve(R2, C3431) = {File_7_2 ∨ File_7_3 ∨ File_7_4 ∨ File_8_2 ∨ File_8_4 ∨ File_8_5 ∨ ¬NoSig_4_3}
+         R4 = resolve(R3, C3434) = {File_7_2 ∨ File_7_3 ∨ File_7_4 ∨ File_8_2 ∨ File_8_4 ∨ File_8_5}
+         R5 = resolve(R4, C3585) = {File_7_2 ∨ File_7_4 ∨ File_8_2 ∨ File_8_4 ∨ File_8_5 ∨ ¬NoSig_5_3}
+         R6 = resolve(R5, C3588) = {File_7_2 ∨ File_7_4 ∨ File_8_2 ∨ File_8_4 ∨ File_8_5}
+         R7 = resolve(R6, C3893) = {File_7_2 ∨ File_8_2 ∨ File_8_4 ∨ File_8_5 ∨ ¬NoSig_5_4}
+         R8 = resolve(R7, C3896) = {File_7_2 ∨ File_8_2 ∨ File_8_4 ∨ File_8_5}
+         R9 = resolve(R8, C4047) = {File_7_2 ∨ File_8_2 ∨ File_8_5 ∨ ¬NoSig_6_4}
+         R10 = resolve(R9, C4050) = {File_7_2 ∨ File_8_2 ∨ File_8_5}
+         R11 = resolve(R10, C4197) = {File_8_2 ∨ File_8_5 ∨ ¬NoSig_7_4}
+         R12 = resolve(R11, C4200) = {File_8_2 ∨ ¬NoSig_7_4}
+         R13 = resolve(R12, C4203) = {File_8_2}
+         R14 = resolve(R13, C4506) = {¬NoSig_7_3}
+         R15 = resolve(R14, C4510) = {} (empty clause)
+         empty clause derived, so KB ⊨ File_8_1   QED
+
+===== STEP 20 =====
+PERCEPT  pos=(8, 3) tremor=True signal=WEAK result=OK has_file=False left=81
+TELL     ¬Mine_8_3; ¬File_8_3; Tremor_8_3; ¬Strong_8_3; Weak_8_3; ¬NoSig_8_3; DROP intel R12 FILE(2, 5) (contradicted by sensors); DROP intel R14 FILE(4, 7) (contradicted by sensors)
+FC       Eliminated x23; FileAt([8,1]); Safe([8,1])
+ASK      safe cells -> 27
+ASK      mines -> [(5, 2)]
+ASK      file candidates -> 1
+ASK      Safe([7,3]) by BC -> True
+ASK      ¬Mine_7_3 by resolution -> True
+DECIDE   target (7, 2): lowest expected cost 4.00 (rules out 0% of file belief, 1 candidates)
+PROOF    [BC] Safe([7,3])   [R1]
+PROOF    [BC]   Visited([7,3])   [percept fact]
+PROOF    [RES] ¬Tremor_6_3  <=  C4211 [percept (6, 3)] {¬Tremor_6_3}
+PROOF    [RES] ¬Mine_7_3  <=  resolve C4207 [tremor rule (6, 3)] {¬Mine_7_3 ∨ Tremor_6_3} with ¬Tremor_6_3
+PROOF    [RES] negated goal {Mine_7_3} + ¬Mine_7_3  =>  {}   QED
+ACTION   ('MOVE', 'S')
+
+===== STEP 21 =====
+PERCEPT  pos=(7, 3) tremor=False signal=NONE result=OK has_file=False left=80
+TELL     ¬Mine_7_3; ¬File_7_3; ¬Tremor_7_3; ¬Strong_7_3; ¬Weak_7_3; NoSig_7_3
+ASK      safe cells -> 27
+ASK      mines -> [(5, 2)]
+ASK      file candidates -> 1
+ASK      Safe([7,2]) by BC -> True
+ASK      ¬Mine_7_2 by resolution -> True
+DECIDE   target (7, 2): lowest expected cost 3.00 (rules out 0% of file belief, 1 candidates)
+PROOF    [BC] Safe([7,2])   [R2]
+PROOF    [BC]   Visited([7,3])   [percept fact]
+PROOF    [BC]   NoTremor([7,3])   [percept fact]
+PROOF    [BC]   Adjacent([7,2],[7,3])   [built-in]
+PROOF    [RES] ¬Tremor_7_3  <=  C4365 [percept (7, 3)] {¬Tremor_7_3}
+PROOF    [RES] ¬Mine_7_2  <=  resolve C4364 [tremor rule (7, 3)] {¬Mine_7_2 ∨ Tremor_7_3} with ¬Tremor_7_3
+PROOF    [RES] negated goal {Mine_7_2} + ¬Mine_7_2  =>  {}   QED
+ACTION   ('MOVE', 'W')
+
+----- BACKWARD CHAINING: Retrievable?  -> True -----
+         Retrievable()   [R13]
+           FileAt([8,1])   [R11]
+             OnlyCandidate([8,1])   [built-in]
+           Reachable([8,1])   [R12]
+             Safe([8,1])   [R3]
+               FileAt([8,1])   [R11]
+                 OnlyCandidate([8,1])   [built-in]
+             Adjacent([8,1],[7,1])   [built-in]
+             Reachable([7,1])   [R12]
+               Safe([7,1])   [R2]
+                 Visited([7,2])   [percept fact]
+                 NoTremor([7,2])   [percept fact]
+                 Adjacent([7,1],[7,2])   [built-in]
+               Adjacent([7,1],[7,2])   [built-in]
+               Reachable([7,2])   [R12]
+                 Safe([7,2])   [R1]
+                   Visited([7,2])   [percept fact]
+                 Adjacent([7,2],[8,2])   [built-in]
+                 Reachable([8,2])   [R12]
+                   Safe([8,2])   [R2]
+                     Visited([7,2])   [percept fact]
+                     NoTremor([7,2])   [percept fact]
+                     Adjacent([8,2],[7,2])   [built-in]
+                   Adjacent([8,2],[8,3])   [built-in]
+                   Reachable([8,3])   [R12]
+                     Safe([8,3])   [R1]
+                       Visited([8,3])   [percept fact]
+                     Adjacent([8,3],[7,3])   [built-in]
+                     Reachable([7,3])   [R12]
+                       Safe([7,3])   [R1]
+                         Visited([7,3])   [percept fact]
+                       Adjacent([7,3],[6,3])   [built-in]
+                       Reachable([6,3])   [R12]
+                         Safe([6,3])   [R1]
+                           Visited([6,3])   [percept fact]
+                         Adjacent([6,3],[5,3])   [built-in]
+                         Reachable([5,3])   [R12]
+                           Safe([5,3])   [R1]
+                             Visited([5,3])   [percept fact]
+                           Adjacent([5,3],[4,3])   [built-in]
+                           Reachable([4,3])   [R12]
+                             Safe([4,3])   [R1]
+                               Visited([4,3])   [percept fact]
+                             Adjacent([4,3],[3,3])   [built-in]
+                             Reachable([3,3])   [R12]
+                               Safe([3,3])   [R1]
+                                 Visited([3,3])   [percept fact]
+                               Adjacent([3,3],[2,3])   [built-in]
+                               Reachable([2,3])   [R12]
+                                 Safe([2,3])   [R2]
+                                   Visited([3,3])   [percept fact]
+                                   NoTremor([3,3])   [percept fact]
+                                   Adjacent([2,3],[3,3])   [built-in]
+                                 Adjacent([2,3],[2,2])   [built-in]
+                                 Reachable([2,2])   [R12]
+                                   Safe([2,2])   [R2]
+                                     Visited([2,1])   [percept fact]
+                                     NoTremor([2,1])   [percept fact]
+                                     Adjacent([2,2],[2,1])   [built-in]
+                                   Adjacent([2,2],[3,2])   [built-in]
+                                   Reachable([3,2])   [R12]
+                                     Safe([3,2])   [R1]
+                                       Visited([3,2])   [percept fact]
+                                     Adjacent([3,2],[4,2])   [built-in]
+                                     Reachable([4,2])   [R12]
+                                       Safe([4,2])   [R1]
+                                         Visited([4,2])   [percept fact]
+                                       Adjacent([4,2],[4,1])   [built-in]
+                                       Reachable([4,1])   [R12]
+                                         Safe([4,1])   [R1]
+                                           Visited([4,1])   [percept fact]
+                                         Adjacent([4,1],[3,1])   [built-in]
+                                         Reachable([3,1])   [R12]
+                                           Safe([3,1])   [R1]
+                                             Visited([3,1])   [percept fact]
+                                           Adjacent([3,1],[2,1])   [built-in]
+                                           Reachable([2,1])   [R12]
+                                             Safe([2,1])   [background fact]
+                                             Adjacent([2,1],[1,1])   [built-in]
+                                             Reachable([1,1])   [background fact]
+
+===== STEP 22 =====
+PERCEPT  pos=(7, 2) tremor=False signal=WEAK result=OK has_file=False left=79
+TELL     ¬Mine_7_2; ¬File_7_2; ¬Tremor_7_2; ¬Strong_7_2; Weak_7_2; ¬NoSig_7_2
+FC       Safe([8,2]), Safe([7,1]); Mine([8,4]); Reachable([8,2]), Reachable([7,1]), Reachable([8,1]); Retrievable()
+ASK      safe cells -> 29
+ASK      mines -> [(5, 2), (8, 4)]
+ASK      file candidates -> 1
+ASK      Safe([8,2]) by BC -> True
+ASK      ¬Mine_8_2 by resolution -> True
+DECIDE   target (8, 1): file cell proven: (8, 1)
+PROOF    [BC] Safe([8,2])   [R2]
+PROOF    [BC]   Visited([7,2])   [percept fact]
+PROOF    [BC]   NoTremor([7,2])   [percept fact]
+PROOF    [BC]   Adjacent([8,2],[7,2])   [built-in]
+PROOF    [RES] ¬Tremor_7_2  <=  C4667 [percept (7, 2)] {¬Tremor_7_2}
+PROOF    [RES] ¬Mine_8_2  <=  resolve C4663 [tremor rule (7, 2)] {¬Mine_8_2 ∨ Tremor_7_2} with ¬Tremor_7_2
+PROOF    [RES] negated goal {Mine_8_2} + ¬Mine_8_2  =>  {}   QED
+ACTION   ('MOVE', 'N')
+
+===== STEP 23 =====
+PERCEPT  pos=(8, 2) tremor=False signal=STRONG result=OK has_file=False left=78
+TELL     ¬Mine_8_2; ¬File_8_2; ¬Tremor_8_2; Strong_8_2; ¬Weak_8_2; ¬NoSig_8_2
+ASK      safe cells -> 29
+ASK      mines -> [(5, 2), (8, 4)]
+ASK      file candidates -> 1
+ASK      Safe([8,1]) by BC -> True
+ASK      ¬Mine_8_1 by resolution -> True
+DECIDE   target (8, 1): file cell proven: (8, 1)
+PROOF    [BC] Safe([8,1])   [R2]
+PROOF    [BC]   Visited([8,2])   [percept fact]
+PROOF    [BC]   NoTremor([8,2])   [percept fact]
+PROOF    [BC]   Adjacent([8,1],[8,2])   [built-in]
+PROOF    [RES] NoSig_5_3  <=  C3588 [percept (5, 3)] {NoSig_5_3}
+PROOF    [RES] ¬File_7_3  <=  resolve C3585 [signal rule (5, 3)] {¬File_7_3 ∨ ¬NoSig_5_3} with NoSig_5_3
+PROOF    [RES] NoSig_4_3  <=  C3434 [percept (4, 3)] {NoSig_4_3}
+PROOF    [RES] ¬File_6_3  <=  resolve C3431 [signal rule (4, 3)] {¬File_6_3 ∨ ¬NoSig_4_3} with NoSig_4_3
+PROOF    [RES] NoSig_7_4  <=  C4203 [percept (7, 4)] {NoSig_7_4}
+PROOF    [RES] ¬File_7_2  <=  resolve C4197 [signal rule (7, 4)] {¬File_7_2 ∨ ¬NoSig_7_4} with NoSig_7_4
+PROOF    [RES] ¬NoSig_8_3  <=  C4659 [percept (8, 3)] {¬NoSig_8_3}
+PROOF    [RES] ¬File_8_5  <=  resolve C4200 [signal rule (7, 4)] {¬File_8_5 ∨ ¬NoSig_7_4} with NoSig_7_4
+PROOF    [RES] NoSig_7_3  <=  C4510 [percept (7, 3)] {NoSig_7_3}
+PROOF    [RES] ¬File_8_2  <=  resolve C4506 [signal rule (7, 3)] {¬File_8_2 ∨ ¬NoSig_7_3} with NoSig_7_3
+PROOF    [RES] NoSig_6_4  <=  C4050 [percept (6, 4)] {NoSig_6_4}
+PROOF    [RES] ¬File_8_4  <=  resolve C4047 [signal rule (6, 4)] {¬File_8_4 ∨ ¬NoSig_6_4} with NoSig_6_4
+PROOF    [RES] NoSig_5_4  <=  C3896 [percept (5, 4)] {NoSig_5_4}
+PROOF    [RES] ¬File_7_4  <=  resolve C3893 [signal rule (5, 4)] {¬File_7_4 ∨ ¬NoSig_5_4} with NoSig_5_4
+PROOF    [RES] File_8_1  <=  resolve C4648 [signal rule (8, 3)] {File_6_3 ∨ File_7_2 ∨ File_7_3 ∨ File_7_4 ∨ File_8_1 ∨ File_8_2 ∨ File_8_4 ∨ File_8_5 ∨ NoSig_8_3} with ¬File_7_3, ¬File_6_3, ¬File_7_2, ¬NoSig_8_3, ¬File_8_5, ¬File_8_2, ¬File_8_4, ¬File_7_4
+PROOF    [RES] ¬Mine_8_1  <=  resolve C59 [no cell holds both] {¬File_8_1 ∨ ¬Mine_8_1} with File_8_1
+PROOF    [RES] negated goal {Mine_8_1} + ¬Mine_8_1  =>  {}   QED
+ACTION   ('MOVE', 'W')
+
+===== STEP 24 =====
+PERCEPT  pos=(8, 1) tremor=False signal=NONE result=FOUND_FILE has_file=True left=77
+TELL     ¬Mine_8_1; File_8_1; ¬Tremor_8_1
+ASK      safe cells -> 29
+ASK      mines -> [(5, 2), (8, 4)]
+ASK      file candidates -> 1
+ASK      Safe([7,1]) by BC -> True
+ASK      ¬Mine_7_1 by resolution -> True
+DECIDE   target (1, 1): carry file home along proven-safe cells
+PROOF    [BC] Safe([7,1])   [R2]
+PROOF    [BC]   Visited([7,2])   [percept fact]
+PROOF    [BC]   NoTremor([7,2])   [percept fact]
+PROOF    [BC]   Adjacent([7,1],[7,2])   [built-in]
+PROOF    [RES] ¬Tremor_7_2  <=  C4667 [percept (7, 2)] {¬Tremor_7_2}
+PROOF    [RES] ¬Mine_7_1  <=  resolve C4666 [tremor rule (7, 2)] {¬Mine_7_1 ∨ Tremor_7_2} with ¬Tremor_7_2
+PROOF    [RES] negated goal {Mine_7_1} + ¬Mine_7_1  =>  {}   QED
+ACTION   ('MOVE', 'S')
+
+===== STEP 25 =====
+PERCEPT  pos=(7, 1) tremor=False signal=NONE result=OK has_file=True left=76
+TELL     ¬Mine_7_1; ¬Tremor_7_1
+FC       Safe([6,1]); Reachable([6,1])
+ASK      safe cells -> 30
+ASK      mines -> [(5, 2), (8, 4)]
+ASK      file candidates -> 1
+ASK      Safe([6,1]) by BC -> True
+ASK      ¬Mine_6_1 by resolution -> True
+DECIDE   target (1, 1): carry file home along proven-safe cells
+PROOF    [BC] Safe([6,1])   [R2]
+PROOF    [BC]   Visited([7,1])   [percept fact]
+PROOF    [BC]   NoTremor([7,1])   [percept fact]
+PROOF    [BC]   Adjacent([6,1],[7,1])   [built-in]
+PROOF    [RES] ¬Tremor_7_1  <=  C4971 [percept (7, 1)] {¬Tremor_7_1}
+PROOF    [RES] ¬Mine_6_1  <=  resolve C4969 [tremor rule (7, 1)] {¬Mine_6_1 ∨ Tremor_7_1} with ¬Tremor_7_1
+PROOF    [RES] negated goal {Mine_6_1} + ¬Mine_6_1  =>  {}   QED
+ACTION   ('MOVE', 'S')
+
+===== STEP 26 =====
+PERCEPT  pos=(6, 1) tremor=False signal=NONE result=OK has_file=True left=75
+TELL     ¬Mine_6_1; ¬Tremor_6_1
+ASK      safe cells -> 30
+ASK      mines -> [(5, 2), (8, 4)]
+ASK      file candidates -> 1
+ASK      Safe([5,1]) by BC -> True
+ASK      ¬Mine_5_1 by resolution -> True
+DECIDE   target (1, 1): carry file home along proven-safe cells
+PROOF    [BC] Safe([5,1])   [R1]
+PROOF    [BC]   Visited([5,1])   [percept fact]
+PROOF    [RES] ¬Tremor_4_1  <=  C2529 [percept (4, 1)] {¬Tremor_4_1}
+PROOF    [RES] ¬Mine_5_1  <=  resolve C2526 [tremor rule (4, 1)] {¬Mine_5_1 ∨ Tremor_4_1} with ¬Tremor_4_1
+PROOF    [RES] negated goal {Mine_5_1} + ¬Mine_5_1  =>  {}   QED
+ACTION   ('MOVE', 'S')
+
+===== STEP 27 =====
+PERCEPT  pos=(5, 1) tremor=True signal=NONE result=OK has_file=True left=74
+TELL     ¬Mine_5_1; Tremor_5_1
+ASK      safe cells -> 30
+ASK      mines -> [(5, 2), (8, 4)]
+ASK      file candidates -> 1
+ASK      Safe([4,1]) by BC -> True
+ASK      ¬Mine_4_1 by resolution -> True
+DECIDE   target (1, 1): carry file home along proven-safe cells
+PROOF    [BC] Safe([4,1])   [R1]
+PROOF    [BC]   Visited([4,1])   [percept fact]
+PROOF    [RES] ¬Tremor_3_1  <=  C2380 [percept (3, 1)] {¬Tremor_3_1}
+PROOF    [RES] ¬Mine_4_1  <=  resolve C2377 [tremor rule (3, 1)] {¬Mine_4_1 ∨ Tremor_3_1} with ¬Tremor_3_1
+PROOF    [RES] negated goal {Mine_4_1} + ¬Mine_4_1  =>  {}   QED
+ACTION   ('MOVE', 'S')
+
+===== STEP 28 =====
+PERCEPT  pos=(4, 1) tremor=False signal=NONE result=OK has_file=True left=73
+TELL     ¬Mine_4_1; ¬Tremor_4_1
+ASK      safe cells -> 30
+ASK      mines -> [(5, 2), (8, 4)]
+ASK      file candidates -> 1
+ASK      Safe([3,1]) by BC -> True
+ASK      ¬Mine_3_1 by resolution -> True
+DECIDE   target (1, 1): carry file home along proven-safe cells
+PROOF    [BC] Safe([3,1])   [R1]
+PROOF    [BC]   Visited([3,1])   [percept fact]
+PROOF    [RES] ¬Tremor_2_1  <=  C2232 [percept (2, 1)] {¬Tremor_2_1}
+PROOF    [RES] ¬Mine_3_1  <=  resolve C2229 [tremor rule (2, 1)] {¬Mine_3_1 ∨ Tremor_2_1} with ¬Tremor_2_1
+PROOF    [RES] negated goal {Mine_3_1} + ¬Mine_3_1  =>  {}   QED
+ACTION   ('MOVE', 'S')
+
+===== STEP 29 =====
+PERCEPT  pos=(3, 1) tremor=False signal=NONE result=OK has_file=True left=72
+TELL     ¬Mine_3_1; ¬Tremor_3_1
+ASK      safe cells -> 30
+ASK      mines -> [(5, 2), (8, 4)]
+ASK      file candidates -> 1
+ASK      Safe([2,1]) by BC -> True
+ASK      ¬Mine_2_1 by resolution -> True
+DECIDE   target (1, 1): carry file home along proven-safe cells
+PROOF    [BC] Safe([2,1])   [background fact]
+PROOF    [RES] ¬Mine_2_1  <=  C2 [MP clear] {¬Mine_2_1}
+PROOF    [RES] negated goal {Mine_2_1} + ¬Mine_2_1  =>  {}   QED
+ACTION   ('MOVE', 'S')
+
+===== STEP 30 =====
+PERCEPT  pos=(2, 1) tremor=False signal=NONE result=OK has_file=True left=71
+TELL     ¬Mine_2_1; ¬Tremor_2_1
+ASK      safe cells -> 30
+ASK      mines -> [(5, 2), (8, 4)]
+ASK      file candidates -> 1
+ASK      Safe([1,1]) by BC -> True
+ASK      ¬Mine_1_1 by resolution -> True
+DECIDE   target (1, 1): carry file home along proven-safe cells
+PROOF    [BC] Safe([1,1])   [background fact]
+PROOF    [RES] ¬Mine_1_1  <=  C0 [MP clear] {¬Mine_1_1}
+PROOF    [RES] negated goal {Mine_1_1} + ¬Mine_1_1  =>  {}   QED
+ACTION   ('MOVE', 'S')
+
+===== STEP 31 =====
+PERCEPT  pos=(1, 1) tremor=False signal=NONE result=OK has_file=True left=70
+TELL     ¬Mine_1_1; ¬Tremor_1_1
+ASK      safe cells -> 30
+ASK      mines -> [(5, 2), (8, 4)]
+ASK      file candidates -> 1
+ASK      Retrievable? (BC) -> True
+PROOF    Holding(file) ∧ At(MP) ⇒ EXTRACT
+PROOF    [BC] Retrievable()   [R13]
+PROOF    [BC]   FileAt([8,1])   [R10]
+PROOF    [BC]     PickedUp([8,1])   [percept fact]
+ACTION   ('EXTRACT',)
+
+===== STEP 32 =====
+PERCEPT  pos=(1, 1) tremor=False signal=NONE result=EXTRACTED has_file=True left=69
+TELL     ¬Mine_1_1; ¬Tremor_1_1
+ACTION   MISSION OVER (EXTRACTED)
